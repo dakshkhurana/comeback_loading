@@ -1,0 +1,7 @@
+{
+    "editor.autoClosingQuotes": "languageDefined",
+    "files.associations": {
+        "numeric": "cpp",
+        "iostream": "cpp"
+    }
+}
