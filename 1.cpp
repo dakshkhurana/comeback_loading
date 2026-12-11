@@ -6,7 +6,7 @@
  
 using namespace std;
 using namespace __gnu_pbds;
- 
+
  
 #define ll long long
 #define ld long double
@@ -382,6 +382,8 @@ ll compute_hash(string const& s) {
     return hash_value;
 }
 
+/*------------------------ DSU ----------------------------*/
+
 vll dsu;
 
 void make_set(int v) {
@@ -401,12 +403,93 @@ void union_sets(int a, int b) {
         dsu[b] = a;
 }
 
+/*------------------------ Segment Tree ----------------------------*/
+
+vll s_tree;
+// ll MAXN = 1e5;
+// ll s_tree[4*MAXN];
+
+void build(ll a[], ll v, ll tl, ll tr) {
+    if (tl == tr) {
+        s_tree[v] = a[tl];
+    } else {
+        ll tm = (tl + tr) / 2;
+        build(a, v*2, tl, tm);
+        build(a, v*2+1, tm+1, tr);
+        s_tree[v] = s_tree[v*2] + s_tree[v*2+1];
+    }
+}
+
+ll sum(ll v, ll tl, ll tr, ll l, ll r) {
+    if (l > r) 
+        return 0;
+    if (l == tl && r == tr) {
+        return s_tree[v];
+    }
+    ll tm = (tl + tr) / 2;
+    return sum(v*2, tl, tm, l, min(r, tm))
+           + sum(v*2+1, tm+1, tr, max(l, tm+1), r);
+}
+
+void update(ll v, ll tl, ll tr, ll pos, ll new_val) {
+    if (tl == tr) {
+        s_tree[v] = new_val;
+    } else {
+        ll tm = (tl + tr) / 2;
+        if (pos <= tm)
+            update(v*2, tl, tm, pos, new_val);
+        else
+            update(v*2+1, tm+1, tr, pos, new_val);
+        s_tree[v] = s_tree[v*2] + s_tree[v*2+1];
+    }
+}
+
+/*------------------------ Tree Diameter ----------------------------*/
+
+void dia_dfs(ll u, ll p, vll& parent, vll& dist, vvll &adj) {
+    parent[u] = p;
+    for (ll v : adj[u]) {
+        if (v == p) continue;
+        dist[v] = dist[u] + 1;
+        dia_dfs(v, u, parent, dist, adj);
+    }
+};
+
+pair<ll, vll> tree_dia_with_path(vvll &adj) {
+    ll n = adj.size(), i;
+    vll dist(n), parent(n);
+
+    dia_dfs(0, -1, parent, dist, adj);
+
+    ll a = 0;
+    for(i=0; i<n; i++) {
+        if(dist[i]>dist[a]) a=i;
+    }
+
+    dist.clear();
+    dist.resize(n);
+    dia_dfs(a, -1, parent, dist, adj);
+
+    ll b = a;
+    for(i=0; i<n; i++) {
+        if(dist[i]>dist[b]) b=i;
+    }
+
+    vll path;
+    for(i=b; i!=-1; i=parent[i]) {
+        path.push_back(i);
+    }
+    reverse(all(path));
+
+    return {dist[b], path};
+}
+
 // comeback loading...
 
 
-void solve() 
+void solve()
 {
-
+    
     nl
 }
 
